@@ -86,6 +86,14 @@ The marketplace is not yet a live booking or dispatch system.
 - `migrations/0016_platform_fee_15pct.sql` — rebuilds `referrals` so its checks accept the 15% fee (any rate from 0–50%, still enforcing total = rate + fee = ceil(rate / (1 − fee rate))); existing 20% rows and every linked row are kept. Unpaid jobs whose checkout was opened at 20% are re-priced at 15% the next time the customer pays.
 - Setup: add the repository secret `STRIPE_SECRET_KEY` (a **test** secret key) and run the "Set up ByeByeDoody development marketplace" workflow; it stores the key and a newly created webhook secret in the Pages preview environment.
 
+## Background jobs (2026-12-03)
+
+GitHub scheduled Actions were only firing about once a day, so the site runs its own jobs:
+`functions/_middleware.js` calls `backgroundTick` (functions/_shared/background.js) after each response
+(waitUntil). Jobs are claimed atomically in `integration_state`: pro payout release every minute, Sweep&Go
+sync every 5 minutes, reminder emails hourly. The GitHub Actions stay as a backup. `workers/cron` is an
+optional Cloudflare cron Worker (manual deploy workflow) for when the API token gets Workers Scripts: Edit.
+
 ## Pro background checks via Checkr (owner request 2026-11-23)
 
 Pros pay for their own Checkr background check before they can be approved.

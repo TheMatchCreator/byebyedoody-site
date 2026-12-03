@@ -1,8 +1,7 @@
 name: Deploy scheduled jobs Worker
+# Optional: needs the CLOUDFLARE_API_TOKEN to also have "Account > Workers Scripts > Edit".
+# Until then the site's built-in background tick (functions/_shared/background.js) does this work.
 on:
-  push:
-    branches: [main]
-    paths: ["workers/cron/**", "scripts/deploy-cron-worker.mjs"]
   workflow_dispatch:
 permissions:
   contents: read
