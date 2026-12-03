@@ -53,6 +53,7 @@
       clientId: config.clientId,
       authorizationParams: { audience: config.audience, redirect_uri: window.location.origin + "/app/" },
       useRefreshTokens: true,
+      useRefreshTokensFallback: true,
       cacheLocation: "localstorage"
     });
     const params = new URLSearchParams(window.location.search);
@@ -68,7 +69,7 @@
       window.history.replaceState({}, document.title, "/app/");
     }
     if (params.has("code") && params.has("state")) {
-      try { await client.handleRedirectCallback(); justSignedIn = true; }
+      try { await client.handleRedirectCallback(); justSignedIn = true; try { sessionStorage.removeItem("bbd_resignin"); } catch {} }
       finally { window.history.replaceState({}, document.title, "/app/"); }
     }
     return client;
@@ -119,7 +120,22 @@
     async getAccessToken() {
       const c = await ready;
       if (!(await c.isAuthenticated())) return null;
-      return c.getTokenSilently();
+      try { return await c.getTokenSilently(); }
+      catch (e) {
+        // A stale saved session (no usable refresh token) can't be renewed in the background.
+        // Clear it on this device and sign in again once, instead of leaving panels broken.
+        const code = String((e && (e.error || e.message)) || "");
+        if (/missing_refresh_token|Missing Refresh Token|invalid_grant|login_required/i.test(code)) {
+          let tried = false; try { tried = sessionStorage.getItem("bbd_resignin") === "1"; sessionStorage.setItem("bbd_resignin", "1"); } catch {}
+          if (!tried) {
+            try { await c.logout({ openUrl: false }); } catch {}
+            await c.loginWithRedirect();
+            return new Promise(() => {});
+          }
+          throw new Error("Your sign-in expired. Tap Sign out, then sign in again.");
+        }
+        throw e;
+      }
     },
     async claims() {
       const c = await ready;
