@@ -77,6 +77,7 @@
 
   async function renderAdmin(box) {
     let d; try { d = await call("/api/marketplace/admin-background-checks"); } catch (e) { box.hidden = false; box.innerHTML = `<h2>🛡️ Background checks</h2><p>${esc(e.message)}</p>`; return; }
+    if (!d.connected && !(d.checks || []).length) { box.hidden = true; return; } // Checkr not in use: keep the dashboard clean
     box.hidden = false;
     const s = d.settings || {};
     const pkgField = d.packages && d.packages.length
