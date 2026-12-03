@@ -13,6 +13,23 @@
   const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
   const show = (el, visible) => { if (el) el.hidden = !visible; };
 
+  // In-app browsers (Facebook, Instagram, Messenger, TikTok, Snapchat, LinkedIn...) block Google sign-in,
+  // especially on iPhone. Tell visitors how to open the page in Safari/Chrome instead.
+  try {
+    const ua = navigator.userAgent || "";
+    if (bar && /FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|musical_ly|Snapchat|LinkedInApp|Line\/|Pinterest|Twitter/i.test(ua)) {
+      const ios = /iPhone|iPad|iPod/i.test(ua);
+      const note = document.createElement("p");
+      note.className = "inapp-note";
+      note.setAttribute("role", "note");
+      note.style.cssText = "background:#fff4d6;border:1px solid #e9c46a;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:15px;line-height:1.4";
+      note.innerHTML = "<b>Signing up? Open this page in " + (ios ? "Safari" : "your browser") + " first.</b> " +
+        "This app's built-in browser blocks Google sign-in. Tap the <b>⋯</b> or share menu, then <b>Open in " + (ios ? "Safari" : "browser") + "</b>. " +
+        "Or sign up with your email and a password instead of Google.";
+      bar.prepend(note);
+    }
+  } catch {}
+
   if (!config.domain || !config.clientId || !config.audience) {
     setStatus("Sign-in is not switched on yet.");
     show(signIn, false); show(signOut, false);
