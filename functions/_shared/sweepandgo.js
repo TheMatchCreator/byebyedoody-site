@@ -258,8 +258,10 @@ export async function sweepAndGoPrice(env, { zip, dogs, serviceType }) {
       const r = await sgFetch(env, "/api/v2/client_on_boarding/price_registration_form?" + q.toString());
       if (!r.ok || !r.data) continue;
       const p = r.data.price ?? (r.data.data && r.data.data.price);
-      await setState(env, "sg_price_sample", JSON.stringify({ zip: z, freq, dogs, price: p ?? null }).slice(0, 500)).catch(() => {});
-      let value = Number(p && typeof p === "object" ? p.value : p);
+      await setState(env, freq === "one_time" ? "sg_price_sample_one_time" : "sg_price_sample", JSON.stringify({ zip: z, freq, dogs, price: p ?? null, raw: freq === "one_time" ? r.data : undefined }).slice(0, 900)).catch(() => {});
+      // One-time/initial prices are ranges ("95.00 - 120.00" or {from,to}); use the low end, which the owner set as the starting price.
+      const pick = (x) => { if (x == null) return NaN; if (typeof x === "object") return pick(x.value ?? x.from ?? x.price_from ?? x.min ?? x.start); const m = String(x).match(/\d+(?:\.\d+)?/); return m ? Number(m[0]) : NaN; };
+      let value = pick(p);
       if (!Number.isFinite(value) || value <= 0) continue;
       const interval = String((p && p.billing_interval) || "");
       if (freq !== "one_time" && /month/i.test(interval) && VISITS_PER_MONTH[freq]) value = value / VISITS_PER_MONTH[freq];

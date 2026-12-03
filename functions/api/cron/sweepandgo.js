@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env }) {
   if (input.priceCheck === true) {
     const one = await sweepAndGoPrice(env, { zip: "95823", dogs: 1, serviceType: "one_time" }).catch(() => null);
     const wk = await sweepAndGoPrice(env, { zip: "95823", dogs: 1, serviceType: "weekly" }).catch(() => null);
-    return json({ ok: r.ok, priceCheck: { oneTime: one, weekly: wk, sample: await getState(env, "sg_price_sample") }, payoutsReleased: payouts.released });
+    return json({ ok: r.ok, priceCheck: { oneTime: one, weekly: wk, sample: await getState(env, "sg_price_sample"), oneTimeSample: await getState(env, "sg_price_sample_one_time") }, payoutsReleased: payouts.released });
   }
   return json({ ok: r.ok, fetched: r.fetched || 0, inserted: r.inserted || 0, sent: r.sent || 0, error: r.error || null, skipped: r.skipped || null, payoutsReleased: payouts.released });
 }
