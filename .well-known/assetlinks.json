@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.byebyedoody.app",
+        "sha256_cert_fingerprints": ["46:26:09:23:6C:42:79:2B:28:37:57:00:88:98:94:01:B7:33:DC:85:AA:4E:6B:15:EB:22:1D:5D:BF:28:55:6B"]
+      }
+    }]
