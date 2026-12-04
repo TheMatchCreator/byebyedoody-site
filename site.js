@@ -47,3 +47,20 @@ document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[da
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", update); else update();
   } catch (e) {}
 })();
+
+// Ads (2026-12-04): Google auto ads load only on the website, never inside the installed app (Play/Home Screen),
+// so the store app stays ad-free. Pages opt in with <meta name="bbd-ads">.
+(function () {
+  try {
+    if (!document.querySelector('meta[name="bbd-ads"]')) return;
+    if (/[?&]source=app/.test(location.search)) sessionStorage.setItem("bbd_app", "1");
+    var inApp = sessionStorage.getItem("bbd_app") === "1" ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true || document.referrer.indexOf("android-app://") === 0;
+    if (inApp) return;
+    var s = document.createElement("script");
+    s.async = true; s.crossOrigin = "anonymous";
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9649513249180280";
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
