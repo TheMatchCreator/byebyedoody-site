@@ -16,3 +16,34 @@ document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[da
     }
   } catch (e) {}
 })();
+
+// Installable app (2026-12-04): register the service worker and power the "Install the app" button.
+(function () {
+  try {
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+    }
+    var deferred = null;
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    function update() {
+      var btn = document.querySelector("[data-install-button]");
+      var installed = document.querySelector("[data-installed]");
+      var status = document.querySelector("[data-install-status]");
+      if (installed) installed.hidden = !standalone;
+      if (btn) btn.hidden = standalone || !deferred;
+      if (status && !standalone && !deferred && isIOS) status.textContent = "On iPhone, follow the 3 quick steps below in Safari.";
+      var ios = document.querySelector("[data-ios-steps]"), android = document.querySelector("[data-android-steps]");
+      if (ios && android && isIOS && ios.parentNode) ios.parentNode.insertBefore(ios, ios.parentNode.firstChild);
+    }
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; update(); });
+    window.addEventListener("appinstalled", function () { standalone = true; deferred = null; update(); });
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest && e.target.closest("[data-install-button]");
+      if (!t || !deferred) return;
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; update(); });
+    });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", update); else update();
+  } catch (e) {}
+})();
