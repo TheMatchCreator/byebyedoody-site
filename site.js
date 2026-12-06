@@ -64,3 +64,23 @@ document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[da
     document.head.appendChild(s);
   } catch (e) {}
 })();
+
+// Google Analytics (2026-12-06): ByeByeDoody GA4 property via Google tag GTM-W9PL42LP. Website visits only —
+// skipped inside the installed app (Play Store / Home Screen) so the app's Data safety answers stay accurate.
+(function () {
+  try {
+    if (/[?&]source=app/.test(location.search)) sessionStorage.setItem("bbd_app", "1");
+    var inApp = sessionStorage.getItem("bbd_app") === "1" ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true || document.referrer.indexOf("android-app://") === 0;
+    if (inApp || window.__bbdGa) return;
+    window.__bbdGa = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtm.js?id=GTM-W9PL42LP";
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
